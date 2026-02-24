@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Говорящая игра</title>
+    <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+    <style>
+        body { background: #1a1a1a; color: white; text-align: center; font-family: sans-serif; margin: 0; overflow: hidden; }
+        .container { height: 100vh; position: relative; }
+        
+        .draggable {
+            width: 100px; height: 100px;
+            position: absolute; touch-action: none;
+            border-radius: 20px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 50px; font-weight: bold; color: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        /* Цвета для цифр */
+        .n1 { background: #ff4d4d; top: 100px; left: 50px; }
+        .n2 { background: #4d94ff; top: 100px; left: 200px; }
+        .n3 { background: #4dff88; top: 250px; left: 125px; }
+    </style>
+</head>
+<body>
+
+    <p style="margin-top: 20px;">Нажми и тащи цифру!</p>
+
+    <div class="container">
+        <div class="draggable n1" data-name="Один">1</div>
+        <div class="draggable n2" data-name="Два">2</div>
+        <div class="draggable n3" data-name="Три">3</div>
+    </div>
+
+<script>
+    // Функция для голоса
+    function speak(text) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ru-RU';
+        utterance.pitch = 1.2; // Делаем голос чуть более "мультяшным"
+        window.speechSynthesis.speak(utterance);
+    }
+
+    interact('.draggable').draggable({
+        listeners: {
+            // Срабатывает в момент ПЕРВОГО касания
+            start (event) {
+                const name = event.target.getAttribute('data-name');
+                speak(name);
+                event.target.style.scale = '1.1'; // Немного увеличим при захвате
+            },
+            move (event) {
+                var target = event.target
+                var x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx
+                var y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy
+                target.style.transform = 'translate(' + x + 'px, ' + y + 'px)'
+                target.setAttribute('data-x', x)
+                target.setAttribute('data-y', y)
+            },
+            end (event) {
+                event.target.style.scale = '1'; // Возвращаем размер на место
+            }
+        }
+    })
+</script>
+</body>
+</html>
